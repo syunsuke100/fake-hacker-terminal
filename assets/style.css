@@ -45,6 +45,8 @@ body {
 
 /* ---------- 上のバー ---------- */
 .bar {
+  position: relative;
+  z-index: 10; /* 共有メニューを画面の上に重ねるため */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -148,6 +150,49 @@ body {
   border-bottom: 0;
   border-radius: 1px 1px 0 0;
 }
+.btn--share { font-weight: 700; }
+.btn--share[aria-expanded="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+/* ---------- 共有メニュー ---------- */
+.share {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 10px;
+  display: grid;
+  gap: 2px;
+  width: 270px;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+  border: 1px solid var(--fg);
+  background: var(--bg-2);
+  box-shadow: 0 0 18px var(--glow), 0 10px 24px rgba(0, 0, 0, .6);
+}
+.share__item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share__item::before { content: "> "; color: var(--fg-dim); }
+.share__item:hover { border-color: var(--fg-dim); background: var(--bg); }
+.share__item:focus-visible { outline: 2px solid var(--fg-hi); outline-offset: -2px; }
+.share__note {
+  margin: 4px 6px 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--fg-dim);
+  word-break: auto-phrase;
+}
+.copybuf { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+
 .btn--kbd { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .btn--kbd { display: inline-block; }
@@ -564,12 +609,14 @@ kbd {
   left: 50%;
   z-index: 6;
   transform: translateX(-50%);
-  max-width: calc(100% - 24px);
+  width: max-content;
+  max-width: min(560px, calc(100% - 24px));
   padding: 6px 14px;
   border: 1px solid var(--fg-dim);
   background: var(--bg-2);
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.6;
+  text-align: center;
   pointer-events: none;
 }
 
@@ -640,8 +687,8 @@ kbd {
   .file__ico--doc::after { width: 10px; height: 10px; }
   .file__name { font-size: 11px; }
   .folder__foot { font-size: 10px; padding: 3px 10px 4px; }
-  .bar__controls { flex-basis: 100%; margin-left: 0; gap: 4px; }
-  .btn { font-size: 11px; padding: 2px 5px; }
+  .bar__controls { flex-basis: 100%; margin-left: 0; gap: 3px; }
+  .btn { font-size: 11px; padding: 2px 4px; } /* 共有ボタンまで 1 段に収める */
   .btn--toggle .btn__state { display: none; } /* ON/OFF はボタンの色で分かる */
   .btn__state { margin-left: .35em; }
   .btn--big { font-size: 13px; padding: 8px 12px; }

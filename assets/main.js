@@ -122,6 +122,8 @@
     btnNew: $('btn-new'), btnFolder: $('btn-folder'),
     btnAuto: $('btn-auto'), btnSound: $('btn-sound'), btnRain: $('btn-rain'),
     btnTheme: $('btn-theme'), btnSpeed: $('btn-speed'), btnFull: $('btn-full'), btnKbd: $('btn-kbd'),
+    btnShare: $('btn-share'), shareMenu: $('share-menu'),
+    shareCopy: $('share-copy'), shareX: $('share-x'), shareInsta: $('share-insta'),
     kbd: $('kbd'), rain: $('rain')
   };
 
@@ -1447,6 +1449,11 @@
   }
 
   function onEscape() {
+    if (!el.shareMenu.hidden) {
+      // メニューの中にフォーカスがあったときは、共有ボタンに戻す（キーボードで操作している人のため）
+      Share.close(el.shareMenu.contains(document.activeElement));
+      return;
+    }
     if (!el.ending.hidden) { if (endingReady()) continueFree(); return; }
     if (!el.alert.hidden) { hideAlert(); return; }
     if (Auto.on) { Auto.set(false); renderButtons(); }
@@ -1517,6 +1524,7 @@
     if (k === 'Tab' && e.shiftKey) return;
 
     e.preventDefault(); // スクロール、ページ内検索、Tab でのフォーカス移動などを止める
+    Share.close();      // 共有メニューを開いたまま叩き始めたら閉じる
     if (k === 'Tab') {
       // 押しっぱなしで窓の光る枠が激しく切り替わらないよう、長押しの連続入力は無視する
       if (!S.started) start();
@@ -1754,6 +1762,121 @@
     if (p && p.catch) p.catch(() => {});
   }
 
+  /* ================= 共有（URL のコピー・X・Instagram） ================= */
+
+  /*
+   * ページ自体はどこにも通信しない。X はボタンを押したときに投稿画面を新しいタブで開くだけ。
+   * Instagram には URL を投稿する仕組みがないので、OGP 画像を端末の共有メニューに渡す
+   * （PC では画像を保存する）。どちらの場合も URL はクリップボードにコピーしておく。
+   */
+  function copyText(text) {
+    const legacy = () => {
+      const ta = document.createElement('textarea');
+      ta.className = 'copybuf';
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { /* 使えないブラウザ */ }
+      ta.remove();
+      return ok;
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true, legacy);
+    }
+    return Promise.resolve(legacy());
+  }
+
+  const Share = {
+    url: '',
+    text: 'キーを叩くだけで映画のハッカー気分になれるジョークサイト',
+    file: null,       // 共有メニューに渡す画像（スマホ用）
+    preparing: null,
+    init() {
+      // 共有する URL は og:url から取る（file:// や手元のサーバーで開いていても、公開 URL を共有する）
+      const meta = document.querySelector('meta[property="og:url"]');
+      this.url = (meta && meta.content) || location.href;
+      el.shareX.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(this.text) +
+        '&url=' + encodeURIComponent(this.url);
+    },
+    isOpen() { return !el.shareMenu.hidden; },
+    open(byKey) {
+      el.shareMenu.hidden = false;
+      el.btnShare.setAttribute('aria-expanded', 'true');
+      this.prepareFile(); // Instagram を押す前に画像を用意しておく（押してから待つと共有メニューが開けない端末がある）
+      if (byKey) el.shareCopy.focus();
+    },
+    close(returnFocus) {
+      if (el.shareMenu.hidden) return;
+      el.shareMenu.hidden = true;
+      el.btnShare.setAttribute('aria-expanded', 'false');
+      if (returnFocus) el.btnShare.focus();
+    },
+    /* OGP 画像を File にする。通信は使わず（CSP で禁止している）、同じサイトの画像を canvas 経由で読む */
+    prepareFile() {
+      if (this.preparing) return this.preparing;
+      this.preparing = new Promise((resolve) => {
+        if (!window.File || !navigator.canShare) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            c.getContext('2d').drawImage(img, 0, 0);
+            c.toBlob((blob) => {
+              if (!blob) { resolve(null); return; }
+              const f = new File([blob], 'fake-hacker-terminal.jpg', { type: 'image/jpeg' });
+              resolve(navigator.canShare({ files: [f] }) ? f : null);
+            }, 'image/jpeg', 0.92);
+          } catch (err) {
+            resolve(null); // file:// で開いているときなど
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = 'ogp.jpg';
+      }).then((f) => { this.file = f; return f; });
+      return this.preparing;
+    },
+    copy() {
+      copyText(this.url).then((ok) => {
+        showToast(ok ? 'URL をコピーしました' : 'コピーできませんでした。URL: ' + this.url, ok ? 2500 : 6000);
+      });
+      this.close();
+    },
+    saveImage() {
+      const a = document.createElement('a');
+      a.href = 'ogp.jpg';
+      a.download = 'fake-hacker-terminal.jpg';
+      // 保存できない環境（file:// など）では、遊んでいる画面を置き換えずに新しいタブで画像を開く
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    },
+    instagram() {
+      const copied = copyText(this.url);
+      const touch = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      if (touch && this.file) {
+        // 押した直後に呼ばないと共有メニューが開けないので、ここでは待たない
+        navigator.share({ files: [this.file] }).catch((err) => {
+          if (err && err.name !== 'AbortError') this.saveImage();
+        });
+        showToast('共有メニューで Instagram を選んでください。URL はコピー済みなので、キャプションに貼り付けられます', 6000);
+      } else {
+        this.saveImage();
+        copied.then((ok) => {
+          showToast(ok
+            ? '画像を保存し、URL をコピーしました。Instagram のアプリで画像を投稿し、URL を貼り付けてください'
+            : '画像を保存しました。Instagram のアプリで画像を投稿してください', 6000);
+        });
+      }
+      this.close();
+    }
+  };
+
   /* ================= 上のバーのボタン ================= */
 
   function setState(btn, text) {
@@ -1819,6 +1942,19 @@
       if (document.activeElement === el.kbd) el.kbd.blur();
       else el.kbd.focus();
     });
+    Share.init();
+    el.btnShare.addEventListener('click', (e) => {
+      if (Share.isOpen()) Share.close();
+      else Share.open(e.detail === 0); // キーボードで開いたら、最初の項目にフォーカスを移す
+      if (e.detail > 0) el.btnShare.blur();
+    });
+    el.shareCopy.addEventListener('click', () => Share.copy());
+    el.shareInsta.addEventListener('click', () => Share.instagram());
+    el.shareX.addEventListener('click', () => setTimeout(() => Share.close(), 0));
+    // メニューの外を押したら閉じる
+    document.addEventListener('pointerdown', (e) => {
+      if (Share.isOpen() && !el.shareMenu.contains(e.target) && !el.btnShare.contains(e.target)) Share.close();
+    }, true);
     el.btnRestart.addEventListener('click', () => { if (endingReady()) restart(); });
     el.btnContinue.addEventListener('click', () => { if (endingReady()) continueFree(); });
     if (!canFullscreen) el.btnFull.hidden = true;
@@ -1867,7 +2003,8 @@
       focusedId: () => focused.id,
       focusedKind: () => focused.kind,
       busy: () => wins.some((w) => w.kind === 'prompt' && w.busy()),
-      lines: () => (focused.out ? focused.out.childElementCount : 0)
+      lines: () => (focused.out ? focused.out.childElementCount : 0),
+      share: Share
     };
   }
 
