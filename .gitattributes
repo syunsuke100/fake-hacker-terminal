@@ -1,0 +1,7 @@
+# リポジトリの中では改行コードを LF にそろえる（Windows で編集しても CRLF が混ざらないように）
+* text=auto eol=lf
+
+# 画像はテキストとして扱わない
+*.png binary
+*.jpg binary
+*.ico binary

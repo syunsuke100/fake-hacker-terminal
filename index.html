@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>fake-hacker-terminal | キーを叩くだけでハッカー気分</title>
+<meta name="description" content="キーボードを適当に叩くだけで、映画のハッカーになった気分を味わえるジョークサイト。実際の通信・ハッキングは一切行いません。">
+<meta name="theme-color" content="#020904">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="fake-hacker-terminal">
+<meta property="og:description" content="キーを叩くだけでハッカー気分。実際には何もしていない、ジョーク用のターミナル風サイトです。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<script src="assets/corpus.js?v=3" defer></script>
+<script src="assets/main.js?v=4" defer></script>
+</head>
+<body>
+<textarea id="kbd" class="kbd" tabindex="-1" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="キーボード入力用の欄"></textarea>
+
+<div class="app" id="app">
+  <header class="bar">
+    <div class="bar__title"><span class="bar__dot" aria-hidden="true"></span>fake-hacker-terminal</div>
+
+    <div class="bar__status">
+      <span class="stat">INTRUSION
+        <span class="meter" aria-hidden="true"><span class="meter__fill" id="st-fill"></span></span>
+        <b id="st-pct">0%</b></span>
+      <span class="stat stat--keys">KEYS <b id="st-keys">0</b></span>
+    </div>
+
+    <nav class="bar__controls" aria-label="設定">
+      <button type="button" class="btn btn--new" id="btn-new" aria-label="新しいプロンプトを開く"><span aria-hidden="true">＋</span><span class="btn__text">プロンプト</span></button>
+      <button type="button" class="btn btn--folder" id="btn-folder" aria-label="フォルダを開く" title="フォルダを開く"><span class="btn__ico" aria-hidden="true"></span><span class="btn__text">フォルダ</span></button>
+      <button type="button" class="btn btn--toggle" id="btn-auto" aria-pressed="false"><span class="btn__label">オート</span><span class="btn__state">OFF</span></button>
+      <button type="button" class="btn btn--toggle" id="btn-sound" aria-pressed="false"><span class="btn__label">音</span><span class="btn__state">OFF</span></button>
+      <button type="button" class="btn btn--toggle" id="btn-rain" aria-pressed="false"><span class="btn__label">背景</span><span class="btn__state">OFF</span></button>
+      <button type="button" class="btn" id="btn-theme"><span class="btn__label">色</span><span class="btn__state">GREEN</span></button>
+      <button type="button" class="btn" id="btn-speed"><span class="btn__label">速度</span><span class="btn__state">普通</span></button>
+      <button type="button" class="btn" id="btn-full">全画面</button>
+      <button type="button" class="btn btn--kbd" id="btn-kbd" aria-label="キーボードを出す" title="キーボードを出す">入力</button>
+    </nav>
+  </header>
+
+  <main class="screen" id="screen">
+    <canvas class="rain" id="rain" aria-hidden="true" hidden></canvas>
+    <div class="desk" id="desk"></div>
+
+    <div class="start" id="start">
+      <div class="start__inner">
+<pre class="start__logo" aria-hidden="true">+------------------------------------+
+|  FAKE HACKER TERMINAL      v0.9.1  |
+|  -- hacking nothing since today -- |
++------------------------------------+</pre>
+        <p class="start__prompt">&gt; 何かキーを押してください / Start typing...<span class="cursor" aria-hidden="true"></span></p>
+        <p class="start__note">スマホは画面をタップ（キーボードで打つなら上の「入力」ボタン）。半角入力のほうが快適です。</p>
+        <ul class="start__keys">
+          <li><kbd>Enter</kbd><span>アクセスを試みる（成功 / 失敗）</span></li>
+          <li><kbd>Alt</kbd> ×3<span>ACCESS SUCCESS</span></li>
+          <li><kbd>CapsLock</kbd> ×3<span>ACCESS DENIED</span></li>
+          <li><kbd>Esc</kbd><span>演出を閉じる / オートを止める</span></li>
+          <li><kbd>フォルダ</kbd><span>ファイルをクリックして開く（ポート総当たり・パスワード攻撃もここから）</span></li>
+          <li><kbd>＋ プロンプト</kbd><span>新しいプロンプトを開く（最大 8 個）</span></li>
+          <li><kbd>クリック</kbd><span>プロンプトを選ぶ（選んだプロンプトに出力されます）</span></li>
+          <li><kbd>Tab</kbd><span>次のプロンプトに切り替える</span></li>
+          <li><kbd>ドラッグ</kbd><span>タイトルバーをつかんでプロンプトを移動</span></li>
+        </ul>
+        <p class="start__notice">これはジョークサイトです。実際の通信・ハッキングは一切行っていません。<br>表示される IP やドメインは、説明用に予約されたものか架空のものです。</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <div class="alert" id="alert" role="status" hidden>
+      <div class="alert__box">
+        <p class="alert__title" id="alert-title">ACCESS SUCCESS</p>
+        <p class="alert__sub">Esc またはタップで閉じる</p>
+      </div>
+    </div>
+
+    <div class="ending" id="ending" hidden>
+      <div class="ending__panel" role="dialog" aria-labelledby="end-title">
+        <p class="ending__title" id="end-title">MISSION COMPLETE</p>
+        <dl class="ending__list">
+          <dt>打鍵数</dt><dd id="end-keys"></dd>
+          <dt>所要時間</dt><dd id="end-time"></dd>
+          <dt>実際の被害</dt><dd>0 件（すべて画面の中だけの演出です）</dd>
+        </dl>
+        <div class="ending__actions">
+          <button type="button" class="btn btn--big" id="btn-restart">もう一度（Enter）</button>
+          <button type="button" class="btn btn--big" id="btn-continue">叩き続ける（Esc）</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<noscript><p class="noscript">このサイトは JavaScript で動きます（外部との通信は一切しません）。</p></noscript>
+</body>
+</html>
