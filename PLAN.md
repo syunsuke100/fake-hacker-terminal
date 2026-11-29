@@ -9,7 +9,7 @@
 
 ### 推奨: `fake-hacker-terminal`
 
-公開 URL は `https://<GitHubユーザー名>.github.io/fake-hacker-terminal/` になります。
+公開 URL は `https://syunsuke100.github.io/fake-hacker-terminal/` です(リポジトリ: `https://github.com/syunsuke100/fake-hacker-terminal`)。
 
 選んだ理由:
 
@@ -311,7 +311,7 @@ desktop.ini
 
 ## 12. MVP の受け入れ基準
 
-- [ ] `https://<ユーザー名>.github.io/fake-hacker-terminal/` で表示できる
+- [ ] `https://syunsuke100.github.io/fake-hacker-terminal/` で表示できる
 - [ ] DevTools の Network タブで、外部へのリクエストが 0 件である
 - [ ] キーを押してから文字が出るまでの遅れを感じない(60fps を保つ)
 - [ ] 10,000 回打っても重くならず、DOM が膨らみ続けない
@@ -338,7 +338,15 @@ desktop.ini
 
 ## 14. 次にやること
 
-1. リポジトリ名を確定する(推奨: `fake-hacker-terminal`)
-2. GitHub 側でメールアドレスを非公開にする設定と、Push protection を ON にする
-3. Phase 0 として、このフォルダで `git init` し、`.gitignore`・`LICENSE`・`README.md`・`.nojekyll` を作る
-4. Phase 1(MVP)の実装に着手する
+済んだこと:
+
+- リポジトリ名を `fake-hacker-terminal` に決めた
+- Phase 0: `git init`、`.gitignore`・`.gitattributes`・`LICENSE`・`README.md`・`.nojekyll` を作成し、noreply アドレスでコミットして GitHub に push した。GitHub 側ではメールアドレスを非公開にする設定を ON にし、Pages を `main` / `(root)` で有効にした
+- Phase 1〜3 の大部分と、Phase 4 の複数のプロンプト・隠しコマンドを実装した(OGP 画像と日英の切替は未着手)
+
+これから:
+
+1. 公開ページで、外部へのリクエストが 0 件であること、CSP 違反やエラーがないことを確認する
+2. Settings → Code security で Secret scanning と Push protection が ON になっているか確認する
+3. 実機の iPhone / Android、Firefox、Safari で動作を確認する
+4. 公開 URL が決まったので、OGP 画像(`ogp.png`)を作る
