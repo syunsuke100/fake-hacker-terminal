@@ -173,7 +173,7 @@ fake-hacker-terminal/
 │  ├─ main.js          # 入力処理・描画・イベント制御
 │  └─ corpus.js        # 流すテキストの素材(すべて自作の架空テキスト)
 ├─ favicon.svg
-├─ ogp.png             # SNS で共有されたときの画像(Phase 3)
+├─ ogp.jpg             # SNS で共有されたときの画像(1200x630。PNG だと 400KB を超えるので JPEG にした)
 ├─ .nojekyll           # GitHub Pages の Jekyll 処理を止める(高速化と誤動作防止)
 ├─ .gitignore
 ├─ LICENSE
@@ -342,11 +342,11 @@ desktop.ini
 
 - リポジトリ名を `fake-hacker-terminal` に決めた
 - Phase 0: `git init`、`.gitignore`・`.gitattributes`・`LICENSE`・`README.md`・`.nojekyll` を作成し、noreply アドレスでコミットして GitHub に push した。GitHub 側ではメールアドレスを非公開にする設定を ON にし、Pages を `main` / `(root)` で有効にした
-- Phase 1〜3 の大部分と、Phase 4 の複数のプロンプト・隠しコマンドを実装した(OGP 画像と日英の切替は未着手)
+- Phase 1〜3 の大部分と、Phase 4 の複数のプロンプト・隠しコマンドを実装した(日英の切替は未着手)。OGP 画像(`ogp.jpg`)も作った
 
 これから:
 
 1. 公開ページで、外部へのリクエストが 0 件であること、CSP 違反やエラーがないことを確認する
 2. Settings → Code security で Secret scanning と Push protection が ON になっているか確認する
 3. 実機の iPhone / Android、Firefox、Safari で動作を確認する
-4. 公開 URL が決まったので、OGP 画像(`ogp.png`)を作る
+4. SNS に URL を貼って、OGP 画像(`ogp.jpg`)が出るか確認する(画像の中にも「ジョークサイトです」と書いてある)
